@@ -31,6 +31,14 @@ _qemu_base_args() {
     "${DISPLAY_OPTS[@]}"
   )
 
+  if [ -n "${EXTRA_DISK:-}" ]; then
+    [ -f "$EXTRA_DISK" ] || die "Extra disk not found: $EXTRA_DISK"
+    QEMU_ARGS+=(
+      -drive "file=${EXTRA_DISK},format=qcow2,if=none,id=extra-disk"
+      -device "scsi-hd,drive=extra-disk,bus=scsi0.0"
+    )
+  fi
+
   if [ "${USE_TPM}" = "Y" ]; then
     command -v swtpm >/dev/null || die "USE_TPM=Y but swtpm not installed (brew install swtpm)"
     mkdir -p "$STORAGE/tpm"
